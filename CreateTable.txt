@@ -1,0 +1,118 @@
+create table customer(
+cust_id varchar(5) not null,
+cust_name varchar(25) not null,
+cust_tel varchar(15),
+cust_email varchar(30) unique,
+cust_gender char(1),
+cust_dob date,
+primary key(cust_id),
+constraint chk_cust_email check (REGEXP_LIKE(cust_email,'^[a-zA-Z]\w+@(\S+)$')),
+constraint chk_cust_gender check (UPPER(cust_gender) in ('M','F'))
+);
+
+create table promotion(
+promotion_id varchar(5) not null,
+discount_amount number(6,2),
+promotion_type varchar(30),
+expiry_date date,
+primary key(promotion_id)
+);
+
+create table bus(
+bus_id varchar(5) not null,
+bus_type varchar(20) default 'Single storey',
+max_capacity number(3) default 40,
+primary key(bus_id)
+);
+
+
+create table driver(
+driver_id varchar(5) not null,
+driver_name varchar(25) not null,
+driver_tel varchar(15),
+driver_gender char(1),
+driver_email varchar(30) unique,
+driver_dob date,
+driver_salary number(6,2),
+primary key(driver_id),
+constraint chk_driver_salary check (driver_salary >= 2500),
+constraint chk_driver_email check (REGEXP_LIKE(driver_email,'^[a-zA-Z]\w+@(\S+)$')),
+constraint chk_driver_gender check (UPPER(driver_gender) in ('M','F'))
+);
+
+
+create table cancellation(
+cancellation_id varchar(5) not null,
+cancellation_date date,
+refund_amount number(6,2),
+number_of_seat_cancel number(2),
+primary key(cancellation_id)
+);
+
+
+create table maintenance(
+maintenance_id varchar(5) not null,
+maintenance_type varchar(25),
+maintenance_price number(6,2),
+primary key(maintenance_id)
+);
+
+
+create table booking(
+booking_id varchar(5) not null,
+booking_date date,
+booking_price number(6,2),
+payment_method varchar(15),
+promotion_id varchar(5),
+cust_id varchar(5) not null,
+primary key(booking_id),
+foreign key(cust_id) references customer(cust_id),
+foreign key(promotion_id) references promotion(promotion_id)
+);
+
+create table bus_schedule(
+schedule_id varchar(5) not null, 
+departure_time varchar(10),
+arrival_time varchar(10),
+departure_location varchar(30),
+arrival_location varchar(30),
+bus_id varchar(5) not null,
+primary key(schedule_id),
+foreign key(bus_id) references bus(bus_id)
+);
+
+
+create table trip(
+trip_id varchar(5) not null,
+travel_date date,
+schedule_id varchar(5) not null,
+driver_id varchar(5) not null,
+primary key(trip_id),
+foreign key(schedule_id) references bus_schedule(schedule_id),
+foreign key(driver_id) references driver(driver_id)
+);
+
+create table seat(
+booking_id varchar(5) not null,
+bus_id varchar(5) not null,
+seat_type varchar(10),
+number_of_seat number(2),
+cancellation_id varchar(5),
+primary key(booking_id, bus_id),
+foreign key(booking_id) references booking(booking_id),
+foreign key(bus_id) references bus(bus_id),
+foreign key(cancellation_id) references cancellation(cancellation_id)
+);
+
+
+create table maintenance_schedule(
+ms_id varchar(5) not null,
+maintenance_date date,
+maintenance_duration number(2),
+maintenance_location varchar(25),
+bus_id varchar(5) not null,
+maintenance_id varchar(5) not null,
+primary key(ms_id),
+foreign key(bus_id) references bus(bus_id),
+foreign key(maintenance_id) references maintenance(maintenance_id)
+);

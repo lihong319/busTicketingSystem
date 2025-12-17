@@ -1,0 +1,49 @@
+ALTER SESSION SET NLS_DATE_FORMAT="DD/MM/YYYY";
+
+ACCEPT v_year NUMBER FORMAT 9999 PROMPT "Enter year (2020-2022) : "
+
+SET LINESIZE 160
+SET PAGESIZE 40
+
+TTITLE CENTER 'Seat Utilisation Report in Year ' &v_year RIGHT 'Page: ' FORMAT 99 SQL.PNO 
+
+COLUMN arrival_location FORMAT A16
+COLUMN departure_location FORMAT A18
+COLUMN bus_type FORMAT A13
+COLUMN departure_time FORMAT A14
+COLUMN arrival_time FORMAT A12
+
+BREAK ON "Month" SKIP 1
+COMPUTE AVG LABEL 'Average' OF "Remaining Seat" ON "Month"
+
+SELECT EXTRACT(month FROM t.travel_date) AS "Month", 
+       bs.departure_location, 
+       bs.arrival_location,
+       bs.departure_time, 
+       bs.arrival_time, 
+       u.bus_type, 
+       SUM(s.number_of_seat) AS "Total seat booked",
+       SUM(c.number_of_seat_cancel) AS "Total seat cancelled",
+       u.max_capacity, 
+       (u.max_capacity - SUM(s.number_of_seat) + SUM(c.number_of_seat_cancel)) AS "Remaining Seat"
+FROM trip t
+JOIN bus_schedule bs ON t.schedule_id = bs.schedule_id
+JOIN bus u ON u.bus_id = bs.bus_id
+JOIN seat s ON s.bus_id = u.bus_id
+JOIN cancellation c ON c.cancellation_id = s.cancellation_id
+WHERE EXTRACT(year FROM t.travel_date) = &v_year
+GROUP BY EXTRACT(month FROM t.travel_date), 
+         bs.departure_location, 
+         bs.arrival_location,
+         bs.departure_time, 
+         bs.arrival_time, 
+         u.bus_type, 
+         u.max_capacity
+ORDER BY "Month";
+
+
+CLEAR COLUMNS
+CLEAR BREAKS 
+TTITLE OFF
+CLEAR COMPUTES
+

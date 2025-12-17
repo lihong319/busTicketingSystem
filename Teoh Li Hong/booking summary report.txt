@@ -1,0 +1,37 @@
+ALTER SESSION SET NLS_DATE_FORMAT="DD/MM/YYYY";
+
+ACCEPT v_year NUMBER FORMAT 9999 PROMPT "Enter year (2020-2022) : "
+
+SET LINESIZE 120
+SET PAGESIZE 50
+
+COLUMN "Month" FORMAT 99
+COLUMN arrival_location FORMAT A16
+COLUMN departure_location FORMAT A18
+COLUMN "Total Booking Revenue (RM)" FORMAT $99999.99
+COLUMN "Average Booking Price (RM)" FORMAT $99999.99
+
+TTITLE CENTER 'Booking Summary Report in Year ' &v_year RIGHT 'Page: ' FORMAT 99 SQL.PNO SKIP 2
+
+BREAK ON "Month" SKIP page
+COMPUTE SUM LABEL 'Total Booking Price' OF "Total Booking Revenue (RM)" ON "Month"
+
+SELECT EXTRACT(month FROM t.travel_date) AS "Month",
+       bs.departure_location, 
+       bs.arrival_location, 
+       COUNT(b.booking_id) AS "Total Number of Booking", 
+       AVG(b.booking_price) AS "Average Booking Price (RM)", 
+       SUM(b.booking_price) AS "Total Booking Revenue (RM)"
+FROM booking b 
+JOIN seat s ON (b.booking_id = s.booking_id)
+JOIN bus u ON (u.bus_id = s.bus_id)
+JOIN bus_schedule bs ON (bs.bus_id = u.bus_id)
+JOIN trip t ON (t.schedule_id = bs.schedule_id)
+WHERE EXTRACT(year FROM t.travel_date) = &v_year
+GROUP BY EXTRACT(month FROM t.travel_date), bs.departure_location, bs.arrival_location
+ORDER BY EXTRACT(month FROM t.travel_date);
+
+CLEAR BREAK
+CLEAR COMPUTES
+CLEAR COLUMNS
+TTITLE OFF

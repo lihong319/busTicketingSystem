@@ -1,0 +1,26 @@
+drop table seat;
+
+drop table trip;
+
+drop table maintenance_schedule;
+
+drop table bus_schedule;
+
+drop table booking;
+
+drop table driver;
+
+
+drop table cancellation;
+
+
+
+drop table bus;
+
+
+
+drop table promotion;
+
+drop table maintenance;
+
+drop table customer;

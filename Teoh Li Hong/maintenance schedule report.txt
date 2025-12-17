@@ -1,0 +1,26 @@
+ALTER SESSION SET NLS_DATE_FORMAT="DD/MM/YYYY";
+
+ACCEPT v_startDate DATE FORMAT "DD/MM/YYYY" PROMPT "Enter Start Date : "
+ACCEPT v_endDate DATE FORMAT "DD/MM/YYYY" PROMPT "Enter End Date : "
+
+set linesize 120
+set pagesize 30
+
+COLUMN bus_id FORMAT A6
+COLUMN maintenance_date FORMAT A17
+
+ttitle center 'Maintenance Schedule Report from ' v_startDate  ' to '  v_endDate right 'Page: ' format 99 sql.pno skip 2
+
+break on maintenance_date skip 1 on maintenance_type 
+compute sum label 'Total Duration' of maintenance_duration on maintenance_date
+
+SELECT ms.maintenance_date , m.maintenance_type,  u.bus_id, u.bus_type, ms.maintenance_location,ms.maintenance_duration
+FROM bus u JOIN maintenance_schedule ms ON (u.bus_id = ms.bus_id)
+JOIN maintenance m ON (m.maintenance_id = ms.maintenance_id)
+WHERE ms.maintenance_date BETWEEN '&v_startDate' AND '&v_endDate'
+ORDER BY ms.maintenance_date;
+
+CLEAR BREAK
+CLEAR COMPUTES
+CLEAR COLUMNS
+TTITLE OFF
